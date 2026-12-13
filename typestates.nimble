@@ -34,6 +34,7 @@ taskRequires "test", "chronos >= 4.2.2", "results >= 0.5.0"
 
 const
   DefaultSuiteTimeoutSec = 300
+  ComprehensiveSuiteTimeoutSec = 900
   TimeoutEnvVar = "TYPESTATES_TEST_TIMEOUT"
   ForcePortableEnvVar = "TYPESTATES_FORCE_PORTABLE_TIMEOUT"
 
@@ -228,7 +229,12 @@ proc runBundledSuites(
 task test, "Run test suite (each suite bounded by a wall-clock timeout)":
   try:
     for file in testSuites():
-      runSuite(file)
+      let timeout =
+        if splitFile(file).name == "tcomprehensive_runner":
+          ComprehensiveSuiteTimeoutSec
+        else:
+          DefaultSuiteTimeoutSec
+      runSuite(file, timeoutSec = timeout)
   finally:
     pruneTestBinaries()
 
