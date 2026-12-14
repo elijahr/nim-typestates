@@ -3,19 +3,26 @@
 
 import std/[os, strutils]
 
-# Get nim compiler source path from nimble
-let nimPkgPath = gorge("nimble path nim 2>/dev/null").strip()
+# Resolve Nim compiler source path: prefer the active compiler's own tree so
+# compiler/* modules always match the running Nim binary and stdlib.
+let nimBin = selfExe()
+let nimDir = nimBin.parentDir.parentDir
 
-if nimPkgPath.len > 0 and dirExists(nimPkgPath):
-  # Use nimble-installed nim package - only add root, not compiler subdir
-  switch("path", nimPkgPath)
+if dirExists(nimDir / "compiler"):
+  switch("path", nimDir)
 else:
-  # Fallback: find compiler from nim binary location
-  let nimBin = selfExe()
-  let nimDir = nimBin.parentDir.parentDir
-
-  if dirExists(nimDir / "compiler"):
-    switch("path", nimDir)
+  # Fallback for installations without bundled compiler sources (e.g. distro packages):
+  # match the active compiler version first, then fall back to any installed nim package.
+  let versionedPath = gorge("nimble path nim@" & NimVersion & " 2>/dev/null").strip()
+  let rawPath =
+    if versionedPath.len > 0:
+      versionedPath
+    else:
+      gorge("nimble path nim 2>/dev/null").strip()
+  if rawPath.len > 0:
+    let nimPkgPath = rawPath.splitLines()[0].strip()
+    if nimPkgPath.len > 0 and dirExists(nimPkgPath):
+      switch("path", nimPkgPath)
 
 when not defined(windows) and not defined(wasm) and not defined(emscripten):
   let repoRoot = thisDir()
