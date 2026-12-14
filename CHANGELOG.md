@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated Polyform template from `v0.8.1` to `v0.9.0` (Renovate-only dependency management with `rangeStrategy: "update-lockfile"`, grouped Nimble/Actions/dev rules, `.github/workflows/renovate-verify.yml`, and removal of `.github/dependabot.yml` / `.github/workflows/dependabot-verify.yml`).
 - Updated Polyform template from `v0.2.2` to `v0.8.1` (bounded test runner via `scripts/bounded_run.nim`, `just test-fast` bundled unit test support, cross-workspace `ccache` + `-ffile-prefix-map` in `config.nims`/`.envrc`, project-scoped `nimcache/` in `nim.cfg`, `.github/rulesets/main-protection.json`, `scripts/protect_repo.py`, `scripts/onboard.py`, and dotfile-default `.gitignore`).
 
 ## [0.14.1] - 2026-10-31
